@@ -1,7 +1,7 @@
 #!/bin/bash
 set -u
 export dtg=${1:-2024060100}
-export IC_SRC=${2:-CPC_landice}
+export IC_SRC=${2:-GFS}
 export TOPDIR=${PWD}
 export SCRIPT_DIR=${TOPDIR}/SCRIPTS
 source ${TOPDIR}/MACHINE/config.sh
@@ -14,7 +14,7 @@ for mem in ${members}; do
     BACKGROUND_JOB=T
     source ${TOPDIR}/MACHINE/config.sh
     echo "${JOB_NAME}"
-    if [[ ${BATCH_SYSTEM} == "sbatch" ]]; then
+    if [[ ${BATCH_SYSTEM} == "sbatch" ]] || [[ ${BACKGROUND_JOB} == T ]]; then
         ${SUBMIT} ${SCRIPT_DIR}/replace_ICE.sh ${dtg}
     elif [[ ${BATCH_SYSTEM} == "qsub" ]]; then
         echo -e "${SUBMIT}\n${SCRIPT_DIR}/replace_ICE.sh ${dtg}" > submit_ICE_REPLACE.sh

@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eu
+set -eux
 dtg=${1:-$dtg}
 source ${SCRIPT_DIR}/defaults.sh
 export rdate_ice=${dtg_minus6:0:8} 
@@ -14,7 +14,17 @@ snitd=1 # insert tracer for updated
 sst=0   # insert SSTs
 fyaml=${SCRIPT_DIR}/replace_ICE.yaml
 
-# write yaml
+if [[ ${IC_SRC} == GFS ]]; then
+  cice_pth_in="${dir_inc_ice}"
+  cice_pth_out="${dir_inc_ice}/tmp"
+  cice_flrst_in="${DTG_TEXT_MINUS3}.analysis.cice_model.res.nc"
+else
+  cice_pth_in="${dir_restart_ice}"
+  cice_pth_out="${dir_restart_ice}/tmp"
+  cice_flrst_in="${DTG_TEXT}.cice_model.res.nc"
+fi
+
+#write yaml
 [[ -f ${fyaml} ]] && rm ${fyaml}
 cat <<EOF >> ${fyaml}
 ---
@@ -34,8 +44,8 @@ restart_time:
   dlt_hrice: -6         # ice rest directory naming: offset hours wrt rdate_in:rhr_in,  =0 - no offset 
 
 cice_paths:
-  pth_in: "${IC_DIR}/sfs.${rdate_ice}/${hr_ice}/mem000/model/ice/restart"
-  pth_out: "${IC_DIR}/sfs.${rdate_ice}/${hr_ice}/mem000/model/ice/restart/tmp"
+  pth_in: "${cice_pth_in}"
+  pth_out: "${cice_pth_out}"
 
 cice_mem_paths:
   pth_in: '/gpfs/f6/sfs-emc/proj-shared/Dmitry.Dukhovskoy/RUNDIRS/restart_sfs_C192mx025/ice/Neil_IC/GFS/mem{enmb}'
@@ -67,7 +77,7 @@ rest_names:
 #  template, then date/ hr will be replaced with provided rdate_in rhr_in either from YAML or
 #  as command-line argument (override YAML)
 #  flrst_in: "20240101.000000.cice_model.res.nc"
-  flrst_in: "${DTG_TEXT}.cice_model.res.nc"
+  flrst_in: "${cice_flrst_in}"
   flrst_out: ~
   flrst_tmp: "cice_restart.YYYYMMDD.HH"
   mem:
@@ -119,7 +129,7 @@ python prepare_cice6_restart_driver.py --iconc "${iconc}" --ithkn "${ithkn}" \
 echo "ALL DONE"
 
 # Replace the original ICs with the newly generated ICs
-mv ${dir_restart_ice}/tmp/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${dir_restart_ice}/${dtg:0:8}.000000.cice_model.res.nc
+mv ${dir_restart_ice}/tmp/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${cice_pth_in}/${cice_flrst_in}
 rm -rf ${dir_restart_ice}/tmp
 
 
