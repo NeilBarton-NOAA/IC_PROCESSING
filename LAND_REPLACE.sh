@@ -8,7 +8,12 @@ export SCRIPT_DIR=${TOPDIR}/SCRIPTS
 source ${TOPDIR}/MACHINE/config.sh
 source ${TOPDIR}/SCRIPTS/defaults.sh
 
-members="000"
+if [[ ${IC_SRC} == "GFS" ]]; then
+    members=$( ls ${dir_input_atmos%/mem000*}/mem*/model/atmos/input/gfs_ctrl.nc | grep -oP '(?<=mem)\d{3}')
+else
+    members="000"
+fi
+
 for mem in ${members}; do
     JOB_NAME=LAND.MEM${mem}.${dtg}
     WALLTIME="00:30:00"

@@ -20,21 +20,30 @@ if [[ ${n_files} == 0 ]]; then
     exit 0
 fi
 
+
 COUNT_FILES
 if (( ${NUM_FILES} == 1605 )); then
     echo "FILES ALREADY PROCESSED FOR" ${dtg}
     exit 0
 fi
-
 FIND_AND_COPY "${restart_tile_files_atmos} analysis.cice_model.res ${restart_files_ocean}"
 FIND_AND_COPY "increment.sfc increment.atm mom6_increment ensmean_increment.sfc recentered_increment.atm"
 
 ${HOME_DIR}/RUN_CHGRES.sh ${dtg} GFS
 ${HOME_DIR}/RUN_REGRID.sh ${dtg} GFS
-while [[ $(qstat -u "${USER}" | grep -E -c "CHGRES|REGRID") -gt 0 ]]; do
-    echo "WAITING UNTIL CHGRES and REGRID Jobs are Finished"
-    sleep 60  # Wait 60 seconds before checking again
+${HOME_DIR}/ICE_REPLACE.sh ${dtg} GFS
+WAIT
+CHECK_LOGS 
+
+# run land insertion scripts
+lsm_file=${dir_land_states}/ufs_land_restart.${dtg:0:4}-${dtg:4:2}-${dtg:6:2}_${dtg:8:2}-00-00.nc
+until [ -f "${lsm_file}" ]; do
+    echo "$(date): waiting for ${lsm_file}"
+    sleep 60
 done
+${HOME_DIR}/LAND_REPLACE.sh ${dtg} GFS
+WAIT
+CHECK_LOGS 
 
 # htar into groups
 HTAR_MEMBERS 000 010
@@ -98,11 +107,27 @@ RENAME_COPY() {
     mem=$( echo ${f2} | grep -oP '(?<=mem)\d+' )
     [[ -f ${f2} ]] && echo "FILE ALREADY COPIED: ${f2}"
     if (( 10#${mem} < 31 )) && [[ ${f2} != *gfs* ]] && [[ ! -f ${f2} ]]; then
-    #if (( 10#${mem} < 3 )) && [[ ${f2} != *gfs* ]] && [[ ! -f ${f2} ]]; then
         mkdir -p $(dirname ${f2})
         cp ${f} ${f2} 
         echo "COPIED: ${f2}"
     fi
+}
+
+WAIT() {
+while [[ $(qstat -u "${USER}" | grep -E -c "CHGRES|REGRID|ICE|LAND") -gt 0 ]]; do
+    echo "WAITING UNTIL SUBMITTED Jobs are Finished"
+    sleep 60  # Wait 60 seconds before checking again
+done
+}
+
+CHECK_LOGS() {
+num_errors=$( grep -L "SUCCESSFUL" ${HOME_DIR}/logs/*.${dtg}.out | wc -l )
+if [[ ${num_errors} > 0 ]]; then
+    echo "FATAL: some tasks failed"
+    files=$( grep -L "SUCCESSFUL" ${HOME_DIR}/logs/*.${dtg}.out )
+    echo ${files}
+    exit 1
+fi
 }
 
 HTAR_MEMBERS() {
@@ -124,4 +149,4 @@ HTAR_MEMBERS() {
 }
 
 main ${dtg}
-[[ "${USER}" == "neil.barton" ]] && rocotoDEAD -r
+#[[ "${USER}" == "neil.barton" ]] && rocotoDEAD -r

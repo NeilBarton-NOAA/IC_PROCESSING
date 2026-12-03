@@ -160,7 +160,7 @@ if [[ ${INPUT_TYPE} == 'restart' ]]; then
 else
     rm ${ATM_FILES_INPUT} ${SFC_FILES_INPUT}
 fi
-cd ${dir_restart_atmos}/../../
+cd ${dir}/../../
 rm -rf atmos
 
 echo "chgres_ATM.sh SUCCESSFUL"

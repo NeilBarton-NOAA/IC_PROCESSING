@@ -6,12 +6,17 @@ export TOPDIR=${PWD}
 export SCRIPT_DIR=${TOPDIR}/SCRIPTS
 source ${TOPDIR}/MACHINE/config.sh
 source ${TOPDIR}/SCRIPTS/defaults.sh
+BACKGROUND_JOB=T
 
-members="000"
+if [[ ${IC_SRC} == "GFS" ]]; then
+    members=$( ls ${dir_inc_ice%/mem000*}/mem*/analysis/ice/*.nc | grep -oP '(?<=mem)\d{3}')
+else
+    members="000"
+fi
+
 for mem in ${members}; do
     JOB_NAME=ICE.MEM${mem}.${dtg}
-    WALLTIME="00:30:00"
-    BACKGROUND_JOB=T
+    WALLTIME="01:00:00"
     source ${TOPDIR}/MACHINE/config.sh
     echo "${JOB_NAME}"
     if [[ ${BATCH_SYSTEM} == "sbatch" ]] || [[ ${BACKGROUND_JOB} == T ]]; then

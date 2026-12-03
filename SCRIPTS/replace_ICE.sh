@@ -1,5 +1,5 @@
 #!/bin/sh
-set -eux
+set -eu
 dtg=${1:-$dtg}
 source ${SCRIPT_DIR}/defaults.sh
 export rdate_ice=${dtg_minus6:0:8} 

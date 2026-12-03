@@ -45,7 +45,7 @@ elif [[ ${machine} == *[cd]login* ]] || [[ ${machine} == nid* ]] || [[ ${machine
     machine=wcoss2
     CODE_DIR=/lfs/h2/emc/couple/noscrub/${USER}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/LAND-SPINUP-SFS/C192.mx025_sfs"
+    export dir_land_states="/lfs/h2/emc/couple/noscrub/neil.barton/ICs/C192.mx025_sfsbeta3.0_land.gfs_extend"
     export WORK_DIR=/lfs/h2/emc/stmp/${USER}
     export APRUN="mpiexec"
 else
