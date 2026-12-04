@@ -129,10 +129,8 @@ python prepare_cice6_restart_driver.py --iconc "${iconc}" --ithkn "${ithkn}" \
 echo "ALL DONE"
 
 # Replace the original ICs with the newly generated ICs
-mv ${dir_restart_ice}/tmp/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${cice_pth_in}/${cice_flrst_in}
+mv ${cice_pth_out}/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${cice_pth_in}/${cice_flrst_in}
 rm -rf ${dir_restart_ice}/tmp
-
-
 
 echo 'SUCCESSFUL: replace_ICE.sh'
 exit 0

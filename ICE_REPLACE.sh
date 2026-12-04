@@ -16,7 +16,7 @@ fi
 
 for mem in ${members}; do
     JOB_NAME=ICE.MEM${mem}.${dtg}
-    WALLTIME="01:00:00"
+    WALLTIME="00:10:00"
     source ${TOPDIR}/MACHINE/config.sh
     echo "${JOB_NAME}"
     if [[ ${BATCH_SYSTEM} == "sbatch" ]] || [[ ${BACKGROUND_JOB} == T ]]; then

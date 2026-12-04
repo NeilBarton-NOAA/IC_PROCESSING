@@ -20,7 +20,6 @@ if [[ ${n_files} == 0 ]]; then
     exit 0
 fi
 
-
 COUNT_FILES
 if (( ${NUM_FILES} == 1605 )); then
     echo "FILES ALREADY PROCESSED FOR" ${dtg}
@@ -32,7 +31,7 @@ FIND_AND_COPY "increment.sfc increment.atm mom6_increment ensmean_increment.sfc 
 ${HOME_DIR}/RUN_CHGRES.sh ${dtg} GFS
 ${HOME_DIR}/RUN_REGRID.sh ${dtg} GFS
 ${HOME_DIR}/ICE_REPLACE.sh ${dtg} GFS
-WAIT
+WAIT "CHGRES" 
 CHECK_LOGS 
 
 # run land insertion scripts
@@ -42,7 +41,8 @@ until [ -f "${lsm_file}" ]; do
     sleep 60
 done
 ${HOME_DIR}/LAND_REPLACE.sh ${dtg} GFS
-WAIT
+WAIT "REGRID|ICE|LAND"
+
 CHECK_LOGS 
 
 # htar into groups
@@ -114,7 +114,8 @@ RENAME_COPY() {
 }
 
 WAIT() {
-while [[ $(qstat -u "${USER}" | grep -E -c "CHGRES|REGRID|ICE|LAND") -gt 0 ]]; do
+JOBS=${1}
+while [[ $(qstat -u "${USER}" | grep -E -c "${JOBS}") -gt 0 ]]; do
     echo "WAITING UNTIL SUBMITTED Jobs are Finished"
     sleep 60  # Wait 60 seconds before checking again
 done
