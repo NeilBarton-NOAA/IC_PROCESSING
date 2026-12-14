@@ -22,7 +22,7 @@ if [[ ${machine} == hercules* ]]; then
     export WORK_DIR=/work/noaa/marine/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/work/noaa/marine/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/work/noaa/marine/Yangxing.Zheng/DATA/LAND-SPINUP-SFS/C192.mx025_sfs"
+    export dir_land_states="/work/noaa/marine/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
 elif [[ ${machine} == gaea* || ${machine} == dtn* || ${machine} == c6* ]]; then
     machine=gaea
     export WORK_DIR=/gpfs/f6/sfs-emc/scratch/${USER}
@@ -37,7 +37,7 @@ elif [[ ${machine} == u* ]]; then
     export WORK_DIR=/scratch4/NCEPDEV/stmp/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/LAND-SPINUP-SFS/C192.mx025_sfs"
+    export dir_land_states="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
     SUBMIT_SUFFIX="--mem=0 --qos=batch"
     SUBMIT_HPSS_SUFFIX="--mem=100G --partition=u1-service"
 elif [[ ${machine} == *[cd]login* ]] || [[ ${machine} == nid* ]] || [[ ${machine} == *dx* ]]; then
@@ -45,13 +45,14 @@ elif [[ ${machine} == *[cd]login* ]] || [[ ${machine} == nid* ]] || [[ ${machine
     machine=wcoss2
     CODE_DIR=/lfs/h2/emc/couple/noscrub/${USER}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/lfs/h2/emc/couple/noscrub/neil.barton/ICs/C192.mx025_sfsbeta3.0_land.gfs_extend"
+    export dir_land_states="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/LAND-SPINUP-SFS"
     export WORK_DIR=/lfs/h2/emc/stmp/${USER}
     export APRUN="mpiexec"
 else
     echo 'FATAL: MACHINE UNKNOWN', ${machine}
     exit 1
 fi
+export dir_land_states="${dir_land_states}/C192.mx025_sfsbeta3.0_land.gfs_extend"
     
 if [[ ${BATCH_SYSTEM} == "sbatch" ]]; then
 SUBMIT_BASE="${BATCH_SYSTEM} 

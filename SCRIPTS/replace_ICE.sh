@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 dtg=${1:-$dtg}
+MEM=${2:-'000'}
 source ${SCRIPT_DIR}/defaults.sh
 export rdate_ice=${dtg_minus6:0:8} 
 export hr_ice=${dtg_minus6:8:2} 
@@ -8,7 +9,7 @@ export hr_ice=${dtg_minus6:8:2}
 DRUN=${SCRIPT_DIR}/CICE_IC_INSERTION
 HEXE=prepare_cice6_restart_driver.py
 iconc=0 # insert ice concentration
-ithkn=0 # insert ice thickness
+ithkn=1 # insert ice thickness
 hsnow=1 # insert snow on top of sea ice
 snitd=1 # insert tracer for updated 
 sst=0   # insert SSTs
@@ -23,6 +24,8 @@ else
   cice_pth_out="${dir_restart_ice}/tmp"
   cice_flrst_in="${DTG_TEXT}.cice_model.res.nc"
 fi
+cice_pth_in=${cice_pth_in//mem000/mem${MEM}}
+cice_pth_out=${cice_pth_out//mem000/mem${MEM}}
 
 #write yaml
 [[ -f ${fyaml} ]] && rm ${fyaml}
@@ -129,7 +132,19 @@ python prepare_cice6_restart_driver.py --iconc "${iconc}" --ithkn "${ithkn}" \
 echo "ALL DONE"
 
 # Replace the original ICs with the newly generated ICs
-mv ${cice_pth_out}/cice_restart.${dtg:0:8}.00.hsnow.snphys.nc ${cice_pth_in}/${cice_flrst_in}
+if [[ ${iconc} -eq 1 && ${ithkn} -eq 1 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.iconc_ithkn.hsnow.snphys.nc"
+elif [[ ${iconc} -eq 0 && ${ithkn} -eq 1 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.ithkn.hsnow.snphys.nc"
+elif [[ ${iconc} -eq 0 && ${ithkn} -eq 0 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.hsnow.snphys.nc"
+elif [[ ${iconc} -eq 0 && ${ithkn} -eq 0 && ${hsnow} -eq 1 && ${snitd} -eq 0 ]]; then
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.hsnow.nc"
+else
+    echo "Error: Unsupported flag combination (ithkn=${ithkn}, hsnow=${hsnow}, snitd=${snitd})" >&2
+    exit 1
+fi
+mv ${cice_pth_out}/${flrst_out_tmp} ${cice_pth_in}/${cice_flrst_in}
 rm -rf ${dir_restart_ice}/tmp
 
 echo 'SUCCESSFUL: replace_ICE.sh'
