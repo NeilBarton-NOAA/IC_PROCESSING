@@ -13,12 +13,16 @@ ithkn=1 # insert ice thickness
 hsnow=1 # insert snow on top of sea ice
 snitd=1 # insert tracer for updated 
 sst=0   # insert SSTs
-fyaml=${SCRIPT_DIR}/replace_ICE.yaml
+fyaml=${SCRIPT_DIR}/replace_ICE_mem${MEM}.yaml
 
 if [[ ${IC_SRC} == GFS ]]; then
   cice_pth_in="${dir_inc_ice}"
   cice_pth_out="${dir_inc_ice}/tmp"
   cice_flrst_in="${DTG_TEXT_MINUS3}.analysis.cice_model.res.nc"
+elif [[ ${IC_SRC} == GFS_3DVAR ]]; then
+  cice_pth_in="${dir_inc_ice}"
+  cice_pth_out="${dir_inc_ice}/tmp"
+  cice_flrst_in="${DTG_TEXT}.analysis.cice_model.res.nc"
 else
   cice_pth_in="${dir_restart_ice}"
   cice_pth_out="${dir_restart_ice}/tmp"
@@ -98,7 +102,8 @@ mom6_names:
 
 grid_topo:
   pthgrid: '${CICE6_ICinsertion_DATA}/ocean_grids'
-  pthdata: '${CICE6_ICinsertion_DATA}/data_topo'
+  flgrid: 'ocean_hgrid.1440x1080.nc'
+  fltopo: 'ocean_topog.1440x1080.nc'
 
 target_paths:
 # Target fields directories and filenames to use in the IC
@@ -133,13 +138,13 @@ echo "ALL DONE"
 
 # Replace the original ICs with the newly generated ICs
 if [[ ${iconc} -eq 1 && ${ithkn} -eq 1 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
-    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.iconc_ithkn.hsnow.snphys.nc"
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:2}.iconc_ithkn.hsnow.snphys.nc"
 elif [[ ${iconc} -eq 0 && ${ithkn} -eq 1 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
-    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.ithkn.hsnow.snphys.nc"
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:2}.ithkn.hsnow.snphys.nc"
 elif [[ ${iconc} -eq 0 && ${ithkn} -eq 0 && ${hsnow} -eq 1 && ${snitd} -eq 1 ]]; then
-    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.hsnow.snphys.nc"
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:2}.hsnow.snphys.nc"
 elif [[ ${iconc} -eq 0 && ${ithkn} -eq 0 && ${hsnow} -eq 1 && ${snitd} -eq 0 ]]; then
-    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:10}.hsnow.nc"
+    flrst_out_tmp="cice_restart.${dtg:0:8}.${dtg:8:2}.hsnow.nc"
 else
     echo "Error: Unsupported flag combination (ithkn=${ithkn}, hsnow=${hsnow}, snitd=${snitd})" >&2
     exit 1

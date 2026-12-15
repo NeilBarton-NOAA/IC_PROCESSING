@@ -22,13 +22,13 @@ if [[ ${machine} == hercules* ]]; then
     export WORK_DIR=/work/noaa/marine/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/work/noaa/marine/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/work/noaa/marine/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
+    export basedir_land_states="/work/noaa/marine/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
 elif [[ ${machine} == gaea* || ${machine} == dtn* || ${machine} == c6* ]]; then
     machine=gaea
     export WORK_DIR=/gpfs/f6/sfs-emc/scratch/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/gpfs/f6/sfs-emc/world-shared/Yangxing.Zheng/CICE6_ICinsertion_DATA"
-    export dir_land_states="/gpfs/f6/sfs-emc/world-shared/Yangxing.Zheng/LAND-SPINUP-SFS/C192.mx025_sfs"
+    export basedir_land_states="/gpfs/f6/sfs-emc/world-shared/Yangxing.Zheng/LAND-SPINUP-SFS"
     SUBMIT_SUFFIX="--qos=normal --clusters=c6 --partition=batch"
     SUBMIT_HPSS_SUFFIX="--mem=100G --qos=hpss --clusters=es --partition=dtn_f5_f6 --constraint=f6"
 elif [[ ${machine} == u* ]]; then
@@ -37,7 +37,7 @@ elif [[ ${machine} == u* ]]; then
     export WORK_DIR=/scratch4/NCEPDEV/stmp/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
+    export basedir_land_states="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
     SUBMIT_SUFFIX="--mem=0 --qos=batch"
     SUBMIT_HPSS_SUFFIX="--mem=100G --partition=u1-service"
 elif [[ ${machine} == *[cd]login* ]] || [[ ${machine} == nid* ]] || [[ ${machine} == *dx* ]]; then
@@ -45,14 +45,19 @@ elif [[ ${machine} == *[cd]login* ]] || [[ ${machine} == nid* ]] || [[ ${machine
     machine=wcoss2
     CODE_DIR=/lfs/h2/emc/couple/noscrub/${USER}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/CICE6_ICinsertion_DATA"
-    export dir_land_states="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/LAND-SPINUP-SFS"
+    export basedir_land_states="/lfs/h2/emc/ens/noscrub/yangxing.zheng/DATA/LAND-SPINUP-SFS"
     export WORK_DIR=/lfs/h2/emc/stmp/${USER}
     export APRUN="mpiexec"
 else
     echo 'FATAL: MACHINE UNKNOWN', ${machine}
     exit 1
 fi
-export dir_land_states="${dir_land_states}/C192.mx025_sfsbeta3.0_land.gfs_extend"
+
+if [[ ${IC_SRC} == "GFS" || ${IC_SRC} == "GFS_3DVAR" || ${IC_SRC} == "GLORe_replay" ]]; then
+    export dir_land_states="${basedir_land_states}/C192.mx025_sfsbeta3.0_land.gfs"
+else
+    export dir_land_states="${basedir_land_states}/C192.mx025_sfsbeta3.0_land"
+fi
     
 if [[ ${BATCH_SYSTEM} == "sbatch" ]]; then
 SUBMIT_BASE="${BATCH_SYSTEM} 
