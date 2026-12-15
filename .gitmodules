@@ -3,4 +3,4 @@
 	url = git@github.com:NOAA-EMC/land-data-utils.git
 [submodule "SCRIPTS/CICE_IC_INSERTION"]
 	path = SCRIPTS/CICE_IC_INSERTION
-	url = git@github.com:DmitryDukhovskoy/CICE6_ICinsertion.git
+	url = git@github.com:NeilBarton-NOAA/CICE6_ICinsertion.git
