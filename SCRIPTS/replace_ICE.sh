@@ -16,20 +16,18 @@ sst=0   # insert SSTs
 fyaml=${SCRIPT_DIR}/replace_ICE_mem${MEM}.yaml
 
 if [[ ${IC_SRC} == GFS ]]; then
-  cice_pth_in="${dir_inc_ice}"
-  cice_pth_out="${dir_inc_ice}/tmp"
+  cice_pth_in="${IC_DIR}/sfs.${dtg:0:8}/${dtg:8:2}/mem${MEM}/analysis/ice"
+  cice_pth_out="${cice_pth_in}/tmp"
   cice_flrst_in="${DTG_TEXT_MINUS3}.analysis.cice_model.res.nc"
 elif [[ ${IC_SRC} == GFS_3DVAR ]]; then
-  cice_pth_in="${dir_inc_ice}"
-  cice_pth_out="${dir_inc_ice}/tmp"
+  cice_pth_in="${IC_DIR}/sfs.${dtg:0:8}/${dtg:8:2}/mem${MEM}/analysis/ice"
+  cice_pth_out="${cice_pth_in}/tmp"
   cice_flrst_in="${DTG_TEXT}.analysis.cice_model.res.nc"
 else
   cice_pth_in="${dir_restart_ice}"
   cice_pth_out="${dir_restart_ice}/tmp"
   cice_flrst_in="${DTG_TEXT}.cice_model.res.nc"
-fi
-cice_pth_in=${cice_pth_in//mem000/mem${MEM}}
-cice_pth_out=${cice_pth_out//mem000/mem${MEM}}
+fi  
 
 #write yaml
 [[ -f ${fyaml} ]] && rm ${fyaml}
@@ -149,8 +147,19 @@ else
     echo "Error: Unsupported flag combination (ithkn=${ithkn}, hsnow=${hsnow}, snitd=${snitd})" >&2
     exit 1
 fi
-mv ${cice_pth_out}/${flrst_out_tmp} ${cice_pth_in}/${cice_flrst_in}
-rm -rf ${dir_restart_ice}/tmp
+
+echo " The final cice restart file ouput is: ${flrst_out_tmp}"
+# Replace the original ICs with the newly generated ICs
+if ! mv "${cice_pth_out}/${flrst_out_tmp}" "${cice_pth_in}/${cice_flrst_in}"; then
+    echo "Error: Failed to move ${cice_pth_out}/${flrst_out_tmp} to ${cice_pth_in}/${cice_flrst_in}" >&2
+    exit 1
+fi
+
+# Safely remove temporary output directory
+if [[ -n "${cice_pth_out}" && -d "${cice_pth_out}" ]]; then
+    rm -rf "${cice_pth_out}"
+fi
 
 echo 'SUCCESSFUL: replace_ICE.sh'
+rm -f ${fyaml}
 exit 0
