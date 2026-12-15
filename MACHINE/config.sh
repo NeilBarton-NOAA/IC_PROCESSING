@@ -53,8 +53,10 @@ else
     exit 1
 fi
 
-if [[ ${IC_SRC} == "GFS" || ${IC_SRC} == "GFS_3DVAR" || ${IC_SRC} == "GLORe_replay" ]]; then
+if [[ ${IC_SRC} == "GFS_3DVAR" || ${IC_SRC} == "GLORe_replay" ]]; then
     export dir_land_states="${basedir_land_states}/C192.mx025_sfsbeta3.0_land.gfs"
+elif [[ ${IC_SRC} == "GFS" ]]; then
+    export dir_land_states="${basedir_land_states}/C192.mx025_sfsbeta3.0_land.gfs_extend"
 else
     export dir_land_states="${basedir_land_states}/C192.mx025_sfsbeta3.0_land"
 fi
