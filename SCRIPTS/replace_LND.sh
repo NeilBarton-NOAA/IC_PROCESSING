@@ -1,7 +1,7 @@
 #!/bin/sh
 set -u
 dtg=${1:-$dtg}
-MEM-${2:-'000'}
+MEM=${2:-'000'}
 source ${SCRIPT_DIR}/defaults.sh
 dir_input_atmos_sfc=${dir_input_atmos//mem000/mem${MEM}}
 file_land_states="${dir_land_states}/ufs_land_restart.${dtg:0:4}-${dtg:4:2}-${dtg:6:2}_00-00-00.nc"
