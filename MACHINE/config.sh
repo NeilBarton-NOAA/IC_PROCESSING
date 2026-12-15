@@ -21,8 +21,8 @@ if [[ ${machine} == hercules* ]]; then
     machine=hercules
     export WORK_DIR=/work/noaa/marine/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
-    export CICE6_ICinsertion_DATA="/work/noaa/marine/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
-    export basedir_land_states="/work/noaa/marine/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
+    export CICE6_ICinsertion_DATA="/work3/noaa/marine/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
+    export basedir_land_states="/work3/noaa/marine/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
 elif [[ ${machine} == gaea* || ${machine} == dtn* || ${machine} == c6* ]]; then
     machine=gaea
     export WORK_DIR=/gpfs/f6/sfs-emc/scratch/${USER}
