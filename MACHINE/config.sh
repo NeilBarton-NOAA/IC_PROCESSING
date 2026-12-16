@@ -34,7 +34,7 @@ elif [[ ${machine} == gaea* || ${machine} == dtn* || ${machine} == c6* ]]; then
 elif [[ ${machine} == u* ]]; then
     machine=ursa
     export chgres_compiler=intelllvm
-    export WORK_DIR=/scratch4/NCEPDEV/stmp/${USER}
+    export WORK_DIR=/scratch4/NCEPDEV/nems/${USER}
     CODE_DIR=${WORK_DIR}/CODE/IC_PROCESSING
     export CICE6_ICinsertion_DATA="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/CICE6_ICinsertion_DATA"
     export basedir_land_states="/scratch4/NCEPDEV/global/Yangxing.Zheng/DATA/LAND-SPINUP-SFS"
