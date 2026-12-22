@@ -32,7 +32,6 @@ elif [[ "${m_target}" == "gaea" ]]; then
 else
     echo "FATAL: m_target unknown", ${m_target}
 fi
-exit 1
 # edit build
 if [[ ${m_target} == "gaea" ]]; then
     build_file=${CODE_DIR}/UFS_UTILS/modulefiles/build.${target}c6.${compiler}.lua
