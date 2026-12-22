@@ -19,19 +19,20 @@ git checkout ${HASH}
 # fix files
 cd ${CODE_DIR}/UFS_UTILS/fix
 bash link_fixdirs.sh emc ${m_target}
-
+set -x
 # point to LSM orog files
 fix_ver=20231027
+rm ${CODE_DIR}/UFS_UTILS/fix/orog
 if [[ "${m_target}" == "wcoss2" ]]; then
-    ln -sf "/lfs/h2/emc/physics/noscrub/land/fix/orog_soilgrids/${fix_ver}" orog
+    ln -sf "/lfs/h2/emc/physics/noscrub/land/fix/orog_soilgrids/${fix_ver}" ${CODE_DIR}/UFS_UTILS/fix/orog
 elif [[ "${m_target}" == "ursa" ]]; then
-    ln -sf "/scratch4/NCEPDEV/land/data/fix/orog_soilgrids/${fix_ver}" orog
+    ln -sf "/scratch4/NCEPDEV/land/data/fix/orog_soilgrids/${fix_ver}/" ${CODE_DIR}/UFS_UTILS/fix/orog
 elif [[ "${m_target}" == "gaea" ]]; then
-    ln -sf "/gpfs/f6/land-cpu/world-shared/fix/orog_soilgrids/${fix_ver}" orog
+    ln -sf "/gpfs/f6/land-cpu/world-shared/fix/orog_soilgrids/${fix_ver}" ${CODE_DIR}/UFS_UTILS/fix/orog
 else
     echo "FATAL: m_target unknown", ${m_target}
 fi
-
+exit 1
 # edit build
 if [[ ${m_target} == "gaea" ]]; then
     build_file=${CODE_DIR}/UFS_UTILS/modulefiles/build.${target}c6.${compiler}.lua
