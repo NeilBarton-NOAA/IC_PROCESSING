@@ -19,7 +19,6 @@ git checkout ${HASH}
 # fix files
 cd ${CODE_DIR}/UFS_UTILS/fix
 bash link_fixdirs.sh emc ${m_target}
-set -x
 # point to LSM orog files
 fix_ver=20231027
 rm ${CODE_DIR}/UFS_UTILS/fix/orog
